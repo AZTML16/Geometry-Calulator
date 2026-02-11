@@ -1,0 +1,746 @@
+<!--
+  2D & 3D Shape Calculator for Volume and Surface Area
+  An interactive web application to calculate area, perimeter, volume, and surface area of various shapes.
+  Features dynamic input fields, scaling options, formula display, and 2D/3D visualizations.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2D & 3D Shapes Calculator</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body { 
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  padding: 20px;
+}
+
+h1 { 
+  text-align: center; 
+  color: #fff; 
+  margin: 0 0 30px 0; 
+  font-size: 3em;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.tabs { 
+  display: flex; 
+  justify-content: center; 
+  gap: 15px; 
+  margin: 0 0 30px 0;
+}
+
+.tab-btn { 
+  padding: 14px 32px; 
+  background: rgba(255,255,255,0.2);
+  color: white; 
+  border: 2px solid white;
+  border-radius: 8px; 
+  cursor: pointer; 
+  font-size: 16px; 
+  font-weight: bold;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.tab-btn:hover { 
+  background: rgba(255,255,255,0.3);
+  transform: translateY(-2px);
+}
+
+.tab-btn.active { 
+  background: white;
+  color: #667eea;
+}
+
+.tab-content { 
+  display: none;
+}
+
+.tab-content.active { 
+  display: block;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.container { 
+  max-width: 1100px; 
+  margin: 0 auto; 
+  padding: 40px; 
+  background: white; 
+  border-radius: 15px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+label { 
+  display: block; 
+  margin-top: 18px; 
+  font-weight: 600;
+  color: #333;
+  font-size: 15px;
+}
+
+input[type="number"], select { 
+  width: 100%; 
+  padding: 12px; 
+  margin-top: 8px; 
+  border-radius: 8px; 
+  border: 2px solid #e0e0e0;
+  box-sizing: border-box; 
+  font-size: 14px;
+  transition: border-color 0.3s ease;
+}
+
+input[type="number"]:focus, select:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.scale-section {
+  background: linear-gradient(135deg, #f0f4ff 0%, #e8f0fe 100%);
+  padding: 20px;
+  border-radius: 10px;
+  margin-top: 20px;
+  border-left: 4px solid #667eea;
+}
+
+.scale-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+
+.scale-btn {
+  padding: 10px 16px;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.scale-btn:hover {
+  background: #764ba2;
+  transform: translateY(-2px);
+}
+
+.scale-input-group {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+  align-items: flex-end;
+}
+
+.scale-input-group input {
+  flex: 1;
+  max-width: 120px;
+}
+
+.scale-input-group button {
+  padding: 12px 20px;
+  background: #764ba2;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.scale-input-group button:hover {
+  background: #667eea;
+}
+
+button.calculate-btn { 
+  width: 100%; 
+  padding: 16px; 
+  margin-top: 25px; 
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white; 
+  border: none; 
+  cursor: pointer; 
+  border-radius: 8px; 
+  font-size: 16px; 
+  font-weight: bold;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+button.calculate-btn:hover { 
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+}
+
+button.calculate-btn:active {
+  transform: translateY(0);
+}
+
+.result-row {
+  display: flex;
+  gap: 20px;
+  margin-top: 25px;
+  flex-wrap: wrap;
+}
+
+.result-col {
+  flex: 1;
+  min-width: 200px;
+  padding: 20px;
+  background: linear-gradient(135deg, #e0f7fa 0%, #f0f4ff 100%);
+  border-radius: 10px;
+  text-align: center;
+  font-weight: bold;
+  color: #00509e;
+  font-size: 1.2em;
+  border-left: 5px solid #667eea;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.15);
+}
+
+.formula { 
+  margin-top: 15px; 
+  padding: 15px; 
+  background: linear-gradient(135deg, #fff3cd 0%, #fff9e6 100%);
+  border-radius: 10px; 
+  font-size: 0.95em; 
+  color: #333; 
+  border-left: 4px solid #ffc107;
+  box-shadow: 0 4px 15px rgba(255, 193, 7, 0.15);
+}
+
+.canvas-2d { 
+  margin-top: 25px; 
+  border: 2px solid #e0e0e0;
+  background: #fafafa; 
+  display: block; 
+  margin-left: auto; 
+  margin-right: auto; 
+  border-radius: 10px;
+}
+
+#canvas { 
+  display: block; 
+  margin: 25px auto; 
+  border: 2px solid #e0e0e0;
+  background: #fafafa; 
+  border-radius: 10px;
+  width: 100%;
+  height: 500px;
+}
+
+#dimensions2d, #dimensions3d { 
+  margin-top: 15px;
+}
+
+.info-box {
+  background: linear-gradient(135deg, #f5f7fa 0%, #f0f2f5 100%);
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 20px;
+  font-size: 14px;
+  color: #666;
+  border-left: 4px solid #667eea;
+}
+
+.scaled-warning {
+  background: #fff3cd;
+  color: #856404;
+  padding: 10px;
+  border-radius: 6px;
+  margin-top: 10px;
+  font-size: 13px;
+  border-left: 3px solid #ffc107;
+}
+</style>
+</head>
+<body>
+<h1>Shapes Calculator</h1>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('2d')">2D Shapes</button>
+  <button class="tab-btn" onclick="switchTab('3d')">3D Shapes</button>
+</div>
+
+<!-- 2D SHAPES TAB -->
+<div id="2d" class="tab-content active">
+  <div class="container">
+    <h2 style="color: #667eea; margin-bottom: 20px;">2D Shapes Calculator</h2>
+    
+    <label for="shape2d">Select Shape:</label>
+    <select id="shape2d">
+      <option value="circle">Circle</option>
+      <option value="square">Square</option>
+      <option value="rectangle">Rectangle</option>
+      <option value="triangle">Triangle</option>
+      <option value="ellipse">Ellipse</option>
+      <option value="pentagon">Pentagon</option>
+      <option value="hexagon">Hexagon</option>
+    </select>
+
+    <div id="dimensions2d"></div>
+    
+    <div class="scale-section">
+      <label>⚡ Quick Scale Options:</label>
+      <div class="scale-buttons">
+        <button class="scale-btn" onclick="applyScale2D(2)">×2</button>
+        <button class="scale-btn" onclick="applyScale2D(3)">×3</button>
+        <button class="scale-btn" onclick="applyScale2D(5)">×5</button>
+        <button class="scale-btn" onclick="applyScale2D(10)">×10</button>
+        <button class="scale-btn" onclick="applyScale2D(0.5)">÷2</button>
+      </div>
+      <div class="scale-input-group">
+        <label for="customScale2d" style="margin: 0;">Custom Scale:</label>
+        <input type="number" id="customScale2d" value="1.5" min="0.1" step="0.1" style="width: 100px;">
+        <button onclick="applyScale2D(parseFloat(document.getElementById('customScale2d').value))">Apply</button>
+      </div>
+      <div class="scaled-warning" id="scaleWarning2d" style="display: none;"></div>
+    </div>
+
+    <button class="calculate-btn" onclick="calculate2D()">Calculate Area & Perimeter</button>
+    <div class="result-row">
+      <div class="result-col" id="result2d">Area: </div>
+      <div class="result-col" id="perimeter2d">Perimeter: </div>
+    </div>
+    <div class="formula" id="formula2d"></div>
+    <canvas id="canvas2d" class="canvas-2d" width="500" height="400"></canvas>
+  </div>
+</div>
+
+<!-- 3D SHAPES TAB -->
+<div id="3d" class="tab-content">
+  <div class="container">
+    <h2 style="color: #667eea; margin-bottom: 20px;">🎲 3D Shapes Calculator</h2>
+    
+    <label for="shape3d">Select Shape:</label>
+    <select id="shape3d">
+      <option value="cube">Cube</option>
+      <option value="rectangular">Rectangular Prism</option>
+      <option value="cylinder">Cylinder</option>
+      <option value="pyramid">Pyramid</option>
+      <option value="cone">Cone</option>
+      <option value="sphere">Sphere</option>
+      <option value="triangularPrism">Triangular Prism</option>
+    </select>
+
+    <div id="dimensions3d"></div>
+
+    <div class="scale-section">
+      <label>⚡ Quick Scale Options:</label>
+      <div class="scale-buttons">
+        <button class="scale-btn" onclick="applyScale3D(2)">×2</button>
+        <button class="scale-btn" onclick="applyScale3D(3)">×3</button>
+        <button class="scale-btn" onclick="applyScale3D(5)">×5</button>
+        <button class="scale-btn" onclick="applyScale3D(10)">×10</button>
+        <button class="scale-btn" onclick="applyScale3D(0.5)">÷2</button>
+      </div>
+      <div class="scale-input-group">
+        <label for="customScale3d" style="margin: 0;">Custom Scale:</label>
+        <input type="number" id="customScale3d" value="1.5" min="0.1" step="0.1" style="width: 100px;">
+        <button onclick="applyScale3D(parseFloat(document.getElementById('customScale3d').value))">Apply</button>
+      </div>
+      <div class="scaled-warning" id="scaleWarning3d" style="display: none;"></div>
+    </div>
+    
+    <button class="calculate-btn" onclick="calculate3D()">Calculate Volume & Surface Area</button>
+    <div class="result-row">
+      <div class="result-col" id="result3d">Volume: </div>
+      <div class="result-col" id="resultSA">Surface Area: </div>
+    </div>
+    <div class="formula" id="formula3d"></div>
+    <canvas id="canvas" width="800" height="500"></canvas>
+    <div class="info-box">💡 Drag your mouse on the 3D shape to rotate and explore it from different angles</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+let scene, camera, renderer, shape, rotationX=0, rotationY=0, isDragging=false, startX, startY;
+let currentScale2D = 1, currentScale3D = 1;
+
+function switchTab(tab){
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById(tab).classList.add('active');
+  event.target.classList.add('active');
+  if(tab==='3d') initThree();
+}
+
+function initThree(){
+  if(scene) return;
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(0xfafafa);
+  camera=new THREE.PerspectiveCamera(75,800/500,0.1,1000);
+  camera.position.z=250;
+  renderer=new THREE.WebGLRenderer({canvas:document.getElementById('canvas'),antialias:true});
+  renderer.setSize(800,500);
+  renderer.shadowMap.enabled=true;
+  
+  const light=new THREE.DirectionalLight(0xffffff,1.2);
+  light.position.set(15,15,15);
+  light.castShadow=true;
+  scene.add(light);
+  
+  const light2=new THREE.DirectionalLight(0xffffff,0.6);
+  light2.position.set(-15,-15,10);
+  scene.add(light2);
+  
+  scene.add(new THREE.AmbientLight(0xffffff,0.5));
+  
+  const canvas=document.getElementById('canvas');
+  canvas.addEventListener('mousedown',e=>{isDragging=true;startX=e.clientX;startY=e.clientY;});
+  document.addEventListener('mouseup',()=>isDragging=false);
+  document.addEventListener('mousemove',e=>{
+    if(!isDragging)return;
+    const dx=e.clientX-startX;
+    const dy=e.clientY-startY;
+    rotationX+=dy*0.01;
+    rotationY+=dx*0.01;
+    startX=e.clientX;
+    startY=e.clientY;
+  });
+  
+  animate();
+}
+
+function animate(){
+  requestAnimationFrame(animate);
+  if(shape){
+    shape.rotation.x=rotationX;
+    shape.rotation.y=rotationY;
+  }
+  renderer.render(scene,camera);
+}
+
+// ===== SCALING FUNCTIONS =====
+function applyScale2D(factor) {
+  const inputs = document.querySelectorAll('#dimensions2d input[type="number"]');
+  inputs.forEach(input => {
+    input.value = (parseFloat(input.value) * factor).toFixed(2);
+  });
+  currentScale2D *= factor;
+  updateScaleWarning('2d');
+  calculate2D();
+}
+
+function applyScale3D(factor) {
+  const inputs = document.querySelectorAll('#dimensions3d input[type="number"]');
+  inputs.forEach(input => {
+    input.value = (parseFloat(input.value) * factor).toFixed(2);
+  });
+  currentScale3D *= factor;
+  updateScaleWarning('3d');
+  calculate3D();
+}
+
+function updateScaleWarning(tab) {
+  const warning = document.getElementById(`scaleWarning${tab === '2d' ? '2d' : '3d'}`);
+  const scale = tab === '2d' ? currentScale2D : currentScale3D;
+  if(scale !== 1) {
+    warning.style.display = 'block';
+    warning.innerText = `⚠️ Shape scaled by factor: ${scale.toFixed(2)}x`;
+  } else {
+    warning.style.display = 'none';
+  }
+}
+
+function resetScale(tab) {
+  if(tab === '2d') {
+    currentScale2D = 1;
+  } else {
+    currentScale3D = 1;
+  }
+  document.getElementById(`scaleWarning${tab === '2d' ? '2d' : '3d'}`).style.display = 'none';
+}
+
+// ===== 2D SHAPES =====
+function update2DInputs(){
+  const shape=document.getElementById('shape2d').value;
+  let html='';
+  resetScale('2d');
+  switch(shape){
+    case 'circle':
+      html=`<label for="radius2d">Radius:</label><input type="number" id="radius2d" value="25" min="1">`; break;
+    case 'square':
+      html=`<label for="side2d">Side:</label><input type="number" id="side2d" value="50" min="1">`; break;
+    case 'rectangle':
+      html=`<label for="width2d">Width:</label><input type="number" id="width2d" value="60" min="1">
+            <label for="height2d">Height:</label><input type="number" id="height2d" value="40" min="1">`; break;
+    case 'triangle':
+      html=`<label for="base2d">Base:</label><input type="number" id="base2d" value="50" min="1">
+            <label for="height2d">Height:</label><input type="number" id="height2d" value="40" min="1">`; break;
+    case 'ellipse':
+      html=`<label for="majorAxis">Major Axis:</label><input type="number" id="majorAxis" value="40" min="1">
+            <label for="minorAxis">Minor Axis:</label><input type="number" id="minorAxis" value="25" min="1">`; break;
+    case 'pentagon':
+      html=`<label for="side2d">Side:</label><input type="number" id="side2d" value="40" min="1">`; break;
+    case 'hexagon':
+      html=`<label for="side2d">Side:</label><input type="number" id="side2d" value="35" min="1">`; break;
+  }
+  document.getElementById('dimensions2d').innerHTML=html;
+  calculate2D();
+}
+
+document.getElementById('shape2d').addEventListener('change', update2DInputs);
+update2DInputs();
+
+function calculate2D(){
+  const shapeType=document.getElementById('shape2d').value;
+  let area=0, perimeter=0;
+  const canvas=document.getElementById('canvas2d');
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='rgba(102, 126, 234, 0.7)';
+  ctx.strokeStyle='#667eea';
+  ctx.lineWidth=3;
+
+  let formula='';
+
+  switch(shapeType){
+    case 'circle':
+      const r=parseFloat(document.getElementById('radius2d').value);
+      area=Math.PI*r*r;
+      perimeter=2*Math.PI*r;
+      formula=`Area: A = πr² | Perimeter: C = 2πr (r = ${r.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(250,200,r,0,Math.PI*2);
+      ctx.fill();
+      ctx.stroke();
+      break;
+    case 'square':
+      const s=parseFloat(document.getElementById('side2d').value);
+      area=s*s;
+      perimeter=4*s;
+      formula=`Area: A = s² | Perimeter: P = 4s (s = ${s.toFixed(2)})`;
+      ctx.fillRect(250-s/2,200-s/2,s,s);
+      ctx.strokeRect(250-s/2,200-s/2,s,s);
+      break;
+    case 'rectangle':
+      const w=parseFloat(document.getElementById('width2d').value);
+      const h=parseFloat(document.getElementById('height2d').value);
+      area=w*h;
+      perimeter=2*(w+h);
+      formula=`Area: A = w × h | Perimeter: P = 2(w + h) (w = ${w.toFixed(2)}, h = ${h.toFixed(2)})`;
+      ctx.fillRect(250-w/2,200-h/2,w,h);
+      ctx.strokeRect(250-w/2,200-h/2,w,h);
+      break;
+    case 'triangle':
+      const b=parseFloat(document.getElementById('base2d').value);
+      const ht=parseFloat(document.getElementById('height2d').value);
+      area=(b*ht)/2;
+      const side=Math.sqrt((b/2)*(b/2)+ht*ht);
+      perimeter=b+2*side;
+      formula=`Area: A = (b × h) / 2 | Perimeter: P = b + 2s (b = ${b.toFixed(2)}, h = ${ht.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.moveTo(250,200-ht/2);
+      ctx.lineTo(250-b/2,200+ht/2);
+      ctx.lineTo(250+b/2,200+ht/2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      break;
+    case 'ellipse':
+      const major=parseFloat(document.getElementById('majorAxis').value);
+      const minor=parseFloat(document.getElementById('minorAxis').value);
+      area=Math.PI*major*minor;
+      const h_ellipse = (major - minor) / (major + minor);
+      perimeter=Math.PI*(major+minor)*(1+3*h_ellipse/(10+Math.sqrt(4-3*h_ellipse)));
+      formula=`Area: A = π × a × b | Perimeter: P ≈ π(a + b)(1 + 3h/(10 + √(4-3h))) (a = ${major.toFixed(2)}, b = ${minor.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.ellipse(250,200,major,minor,0,0,Math.PI*2);
+      ctx.fill();
+      ctx.stroke();
+      break;
+    case 'pentagon':
+      const sp=parseFloat(document.getElementById('side2d').value);
+      area=(sp*sp*Math.sqrt(25+10*Math.sqrt(5)))/4;
+      perimeter=5*sp;
+      formula=`Area: A = (s² × √(25+10√5)) / 4 | Perimeter: P = 5s (s = ${sp.toFixed(2)})`;
+      drawPolygon(ctx,250,200,5,sp/1.8);
+      break;
+    case 'hexagon':
+      const sh=parseFloat(document.getElementById('side2d').value);
+      area=(3*Math.sqrt(3)*sh*sh)/2;
+      perimeter=6*sh;
+      formula=`Area: A = (3√3 × s²) / 2 | Perimeter: P = 6s (s = ${sh.toFixed(2)})`;
+      drawPolygon(ctx,250,200,6,sh);
+      break;
+  }
+  document.getElementById('result2d').innerText=`Area: ${area.toFixed(2)} units²`;
+  document.getElementById('perimeter2d').innerText=`Perimeter: ${perimeter.toFixed(2)} units`;
+  document.getElementById('formula2d').innerText=formula;
+}
+
+function drawPolygon(ctx,x,y,sides,radius){
+  ctx.beginPath();
+  for(let i=0;i<sides;i++){
+    const angle=(i*2*Math.PI/sides)-Math.PI/2;
+    const px=x+radius*Math.cos(angle);
+    const py=y+radius*Math.sin(angle);
+    if(i===0) ctx.moveTo(px,py);
+    else ctx.lineTo(px,py);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+}
+
+document.getElementById('dimensions2d').addEventListener('input', calculate2D);
+
+// ===== 3D SHAPES =====
+function update3DInputs(){
+  const shapeType=document.getElementById('shape3d').value;
+  let html='';
+  resetScale('3d');
+  switch(shapeType){
+    case 'cube':
+      html=`<label for="side">Side:</label><input type="number" id="side" value="40" min="1">`; break;
+    case 'rectangular':
+      html=`<label for="length">Length:</label><input type="number" id="length" value="60" min="1">
+            <label for="width">Width:</label><input type="number" id="width" value="40" min="1">
+            <label for="height">Height:</label><input type="number" id="height" value="30" min="1">`; break;
+    case 'cylinder':
+      html=`<label for="radius">Radius:</label><input type="number" id="radius" value="25" min="1">
+            <label for="height">Height:</label><input type="number" id="height" value="50" min="1">`; break;
+    case 'pyramid':
+      html=`<label for="base">Base Length:</label><input type="number" id="base" value="40" min="1">
+            <label for="height">Height:</label><input type="number" id="height" value="40" min="1">`; break;
+    case 'cone':
+      html=`<label for="radius">Radius:</label><input type="number" id="radius" value="25" min="1">
+            <label for="height">Height:</label><input type="number" id="height" value="50" min="1">`; break;
+    case 'sphere':
+      html=`<label for="radius">Radius:</label><input type="number" id="radius" value="25" min="1">`; break;
+    case 'triangularPrism':
+      html=`<label for="base">Triangle Base:</label><input type="number" id="base" value="40" min="1">
+            <label for="height">Triangle Height:</label><input type="number" id="height" value="30" min="1">
+            <label for="length">Prism Length:</label><input type="number" id="length" value="50" min="1">`; break;
+  }
+  document.getElementById('dimensions3d').innerHTML=html;
+  calculate3D();
+}
+
+document.getElementById('shape3d').addEventListener('change', update3DInputs);
+update3DInputs();
+
+function calculate3D(){
+  if(!scene) initThree();
+  
+  if(shape) scene.remove(shape);
+  
+  const shapeType=document.getElementById('shape3d').value;
+  let geometry, volume=0, surfaceArea=0;
+  const material=new THREE.MeshPhongMaterial({color:0x667eea,shininess:100});
+  
+  switch(shapeType){
+    case 'cube':
+      const s=parseFloat(document.getElementById('side').value);
+      volume=s*s*s;
+      surfaceArea=6*s*s;
+      geometry=new THREE.BoxGeometry(s,s,s);
+      break;
+    case 'rectangular':
+      const l=parseFloat(document.getElementById('length').value);
+      const w=parseFloat(document.getElementById('width').value);
+      const h=parseFloat(document.getElementById('height').value);
+      volume=l*w*h;
+      surfaceArea=2*(l*w+w*h+h*l);
+      geometry=new THREE.BoxGeometry(l,w,h);
+      break;
+    case 'cylinder':
+      const r=parseFloat(document.getElementById('radius').value);
+      const hc=parseFloat(document.getElementById('height').value);
+      volume=Math.PI*r*r*hc;
+      surfaceArea=2*Math.PI*r*(r+hc);
+      geometry=new THREE.CylinderGeometry(r,r,hc,64);
+      break;
+    case 'pyramid':
+      const b=parseFloat(document.getElementById('base').value);
+      const hp=parseFloat(document.getElementById('height').value);
+      volume=(b*b*hp)/3;
+      const slantHeight=Math.sqrt((b/2)*(b/2)+hp*hp);
+      surfaceArea=b*b+2*b*slantHeight;
+      geometry=new THREE.ConeGeometry(b/Math.sqrt(2),hp,4);
+      break;
+    case 'cone':
+      const rc=parseFloat(document.getElementById('radius').value);
+      const hco=parseFloat(document.getElementById('height').value);
+      volume=(Math.PI*rc*rc*hco)/3;
+      const slantHeightCone=Math.sqrt(rc*rc+hco*hco);
+      surfaceArea=Math.PI*rc*(rc+slantHeightCone);
+      geometry=new THREE.ConeGeometry(rc,hco,64);
+      break;
+    case 'sphere':
+      const rs=parseFloat(document.getElementById('radius').value);
+      volume=(4*Math.PI*rs*rs*rs)/3;
+      surfaceArea=4*Math.PI*rs*rs;
+      geometry=new THREE.SphereGeometry(rs,64,64);
+      break;
+    case 'triangularPrism':
+      const base=parseFloat(document.getElementById('base').value);
+      const ht=parseFloat(document.getElementById('height').value);
+      const len=parseFloat(document.getElementById('length').value);
+      volume=(0.5*base*ht)*len;
+      const sideLength=Math.sqrt((base/2)*(base/2)+ht*ht);
+      surfaceArea=base*ht+3*base*len;
+      
+      geometry=new THREE.BufferGeometry();
+      const h_half=ht/2;
+      const b_half=base/2;
+      const l_half=len/2;
+      
+      const vertices=new Float32Array([
+        -b_half, -h_half, -l_half,  b_half, -h_half, -l_half,  0, h_half, -l_half,
+        -b_half, -h_half, l_half,   b_half, -h_half, l_half,   0, h_half, l_half
+      ]);
+      
+      const faces=[
+        0, 2, 1,  3, 4, 5,
+        0, 1, 4,  0, 4, 3,
+        1, 2, 5,  1, 5, 4,
+        2, 0, 3,  2, 3, 5
+      ];
+      
+      geometry.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+      geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(faces), 1));
+      geometry.computeVertexNormals();
+      break;
+  }
+  
+  shape=new THREE.Mesh(geometry,material);
+  scene.add(shape);
+  
+  let formula='';
+  switch(shapeType){
+    case 'cube':
+      formula=`Volume: V = s³ | Surface Area: SA = 6s² (where s = ${parseFloat(document.getElementById('side').value).toFixed(2)})`; break;
+    case 'rectangular':
+      formula=`Volume: V = l × w × h | Surface Area: SA = 2(lw + wh + hl) (where l = ${parseFloat(document.getElementById('length').value).toFixed(2)}, w = ${parseFloat(document.getElementById('width').value).toFixed(2)}, h = ${parseFloat(document.getElementById('height').value).toFixed(2)})`; break;
+    case 'cylinder':
+      formula=`Volume: V = πr²h | Surface Area: SA = 2πr(r + h) (where r = ${parseFloat(document.getElementById('radius').value).toFixed(2)}, h = ${parseFloat(document.getElementById('height').value).toFixed(2)})`; break;
+    case 'pyramid':
+      formula=`Volume: V = (b²h)/3 | Surface Area: SA = b² + 2b√((b/2)² + h²) (where b = ${parseFloat(document.getElementById('base').value).toFixed(2)}, h = ${parseFloat(document.getElementById('height').value).toFixed(2)})`; break;
+    case 'cone':
+      formula=`Volume: V = (πr²h)/3 | Surface Area: SA = πr(r + √(r² + h²)) (where r = ${parseFloat(document.getElementById('radius').value).toFixed(2)}, h = ${parseFloat(document.getElementById('height').value).toFixed(2)})`; break;
+    case 'sphere':
+      formula=`Volume: V = (4πr³)/3 | Surface Area: SA = 4πr² (where r = ${parseFloat(document.getElementById('radius').value).toFixed(2)})`; break;
+    case 'triangularPrism':
+      formula=`Volume: V = (½ × base × height) × length | Surface Area: SA = bh + 3bl (where base = ${parseFloat(document.getElementById('base').value).toFixed(2)}, height = ${parseFloat(document.getElementById('height').value).toFixed(2)}, length = ${parseFloat(document.getElementById('length').value).toFixed(2)})`; break;
+  }
+  
+  document.getElementById('result3d').innerText=`Volume: ${volume.toFixed(2)} units³`;
+  document.getElementById('resultSA').innerText=`Surface Area: ${surfaceArea.toFixed(2)} units²`;
+  document.getElementById('formula3d').innerText=formula;
+}
+
+document.getElementById('dimensions3d').addEventListener('input', calculate3D);
+</script>
+</body>
+</html>
